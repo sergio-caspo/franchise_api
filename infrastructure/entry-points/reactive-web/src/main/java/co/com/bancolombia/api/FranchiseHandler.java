@@ -3,7 +3,6 @@ package co.com.bancolombia.api;
 import co.com.bancolombia.api.dto.FranchiseRequestDTO;
 import co.com.bancolombia.api.mapper.FranchiseMapper;
 import co.com.bancolombia.api.validation.RequestValidator;
-import co.com.bancolombia.model.franchise.Franchise;
 import co.com.bancolombia.usecase.franchise.FranchiseUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -19,10 +18,6 @@ public class FranchiseHandler {
     private final RequestValidator requestValidator;
     private final FranchiseMapper franchiseMapper;
 
-    public Mono<ServerResponse> handleFranchiseDetail(ServerRequest serverRequest) {
-        return ServerResponse.ok().bodyValue("");
-    }
-
     public Mono<ServerResponse> handleCreateFranchise(ServerRequest serverRequest) {
         return serverRequest.bodyToMono(FranchiseRequestDTO.class)
                 .switchIfEmpty(Mono.error(new Exception("Request body is empty")))
@@ -30,5 +25,13 @@ public class FranchiseHandler {
                 .map(franchiseMapper::toFranchise)
                 .flatMap(franchiseUseCase::saveFranchise)
                 .flatMap(franchise -> Mono.from(ServerResponse.ok().bodyValue("ok")));
+    }
+
+    public Mono<ServerResponse> getMostStockedProducts(ServerRequest request) {
+        String franchiseId = request.pathVariable("franchiseId");
+        return franchiseUseCase.getMostStockedProductsByBranch(franchiseId)
+                .collectList()
+                .flatMap(responseList -> ServerResponse.ok().bodyValue(responseList))
+                .onErrorResume(e -> ServerResponse.badRequest().bodyValue("Error: " + e.getMessage()));
     }
 }

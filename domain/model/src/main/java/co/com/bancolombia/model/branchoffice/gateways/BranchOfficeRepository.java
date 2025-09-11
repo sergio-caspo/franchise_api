@@ -8,4 +8,6 @@ import reactor.core.publisher.Mono;
 public interface BranchOfficeRepository {
     Mono<BranchOffice> saveBranchOffice(BranchOffice branchOffice);
     Mono<BranchOffice> addProduct(String officeId, Product product);
+    Mono<BranchOffice> removeProduct(String branchOfficeId, String productId);
+    Mono<BranchOffice> findById(String id);
 }

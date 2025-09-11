@@ -1,6 +1,7 @@
 package co.com.bancolombia.dynamodb;
 
 import co.com.bancolombia.dynamodb.entity.BranchOfficeEntity;
+import co.com.bancolombia.dynamodb.entity.ProductEntity;
 import co.com.bancolombia.dynamodb.mapper.BranchOfficeDynamoMapper;
 import co.com.bancolombia.dynamodb.mapper.ProductDynamoMapper;
 import co.com.bancolombia.model.branchoffice.BranchOffice;
@@ -15,7 +16,9 @@ import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.enhanced.dynamodb.model.GetItemEnhancedRequest;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Repository
 public class BranchOfficeDynamoDBAdapter implements BranchOfficeRepository {
@@ -35,22 +38,15 @@ public class BranchOfficeDynamoDBAdapter implements BranchOfficeRepository {
 
     @Override
     public Mono<BranchOffice> saveBranchOffice(BranchOffice branchOffice) {
-        return Mono.fromFuture(entityDynamoDbAsyncTable.getItem(
-                GetItemEnhancedRequest.builder().key(k -> k.partitionValue(branchOffice.getId())).build()
-        )).flatMap(existing -> {
-            if (existing != null) {
-                return Mono.error(new IllegalArgumentException("Branch Office with this ID already exists"));
-            } else {
-                BranchOfficeEntity entity = new BranchOfficeEntity();
-                entity.setId(UUID.randomUUID().toString());
-                entity.setName(branchOffice.getName());
-                entity.setFranchiseId(branchOffice.getFranchiseId());
+        BranchOfficeEntity entity = new BranchOfficeEntity();
+        entity.setId(UUID.randomUUID().toString());
+        entity.setName(branchOffice.getName());
+        entity.setProducts(new ArrayList<>());
+        //entity.setFranchiseId(branchOffice.getFranchiseId());
 
-                return Mono.fromFuture(entityDynamoDbAsyncTable.putItem(entity))
-                        .thenReturn(branchOffice)
-                        .onErrorMap(e -> new RuntimeException("Error saving branch office", e));
-            }
-        });
+        return Mono.fromFuture(entityDynamoDbAsyncTable.putItem(entity))
+                .thenReturn(branchOffice)
+                .onErrorMap(e -> new RuntimeException("Error saving branch office", e));
     }
 
     @Override
@@ -70,5 +66,33 @@ public class BranchOfficeDynamoDBAdapter implements BranchOfficeRepository {
             return Mono.fromFuture(entityDynamoDbAsyncTable.putItem(branchOfficeEntity))
                     .thenReturn(branchOfficeDynamoMapper.toModel(branchOfficeEntity));
         });
+    }
+
+    @Override
+    public Mono<BranchOffice> removeProduct(String branchOfficeId, String productId) {
+        return Mono.fromFuture(entityDynamoDbAsyncTable.getItem(
+                GetItemEnhancedRequest.builder().key(k -> k.partitionValue(branchOfficeId)).build()
+        )).flatMap(branchOfficeEntity -> {
+            if (branchOfficeEntity == null) {
+                return Mono.error(new IllegalArgumentException("Branch office not found"));
+            }
+
+            if (branchOfficeEntity.getProducts() != null) {
+                List<ProductEntity> updatedList = branchOfficeEntity.getProducts().stream()
+                        .filter(product -> !product.getId().equals(productId))
+                        .collect(Collectors.toList());
+                branchOfficeEntity.setProducts(updatedList);
+            }
+
+            return Mono.fromFuture(entityDynamoDbAsyncTable.putItem(branchOfficeEntity))
+                    .thenReturn(branchOfficeDynamoMapper.toModel(branchOfficeEntity));
+        });
+    }
+
+    @Override
+    public Mono<BranchOffice> findById(String id) {
+        return Mono.fromFuture(entityDynamoDbAsyncTable.getItem(
+                GetItemEnhancedRequest.builder().key(k -> k.partitionValue(id)).build()
+        )).map(branchOfficeDynamoMapper::toModel);
     }
 }

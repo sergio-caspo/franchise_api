@@ -19,4 +19,8 @@ public class ProductUseCase {
                             .thenReturn(product);
                 });
     }
+
+    public Mono<Product> updateProductName(Product product) {
+        return productRepository.updateProductName(product);
+    }
 }

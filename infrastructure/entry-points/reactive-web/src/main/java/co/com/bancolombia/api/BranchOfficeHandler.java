@@ -28,4 +28,14 @@ public class BranchOfficeHandler {
                 })
                 .flatMap(updatedFranchise -> ServerResponse.ok().bodyValue(updatedFranchise));
     }
+
+    public Mono<ServerResponse> handleRemoveProduct(ServerRequest request) {
+        String branchOfficeId = request.pathVariable("branchOfficeId");
+        String productId = request.pathVariable("productId");
+
+        return branchOfficeUseCase.removeProductFromBranchOffice(branchOfficeId, productId)
+                .flatMap(updatedBranchOffice -> ServerResponse.ok().bodyValue(updatedBranchOffice))
+                .onErrorResume(IllegalArgumentException.class, e -> ServerResponse.notFound().build())
+                .onErrorResume(e -> ServerResponse.badRequest().bodyValue("Error: " + e.getMessage()));
+    }
 }

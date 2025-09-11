@@ -21,7 +21,7 @@ public class FranchiseEntity {
     }
 
     @DynamoDbPartitionKey
-    @DynamoDbAttribute("id")
+    @DynamoDbAttribute("ID")
     public String getId() {
         return id;
     }

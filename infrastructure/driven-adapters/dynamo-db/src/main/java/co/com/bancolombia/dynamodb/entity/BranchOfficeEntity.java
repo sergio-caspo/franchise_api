@@ -8,10 +8,11 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbParti
 import java.util.List;
 
 @DynamoDbBean
+@Data
 public class BranchOfficeEntity {
     private String id;
     private String name;
-    private String franchiseId;
+    //private String franchiseId;
     private List<ProductEntity> products;
 
     public BranchOfficeEntity() {
@@ -41,14 +42,14 @@ public class BranchOfficeEntity {
         this.name = name;
     }
 
-    @DynamoDbAttribute("franchiseId")
+    /*@DynamoDbAttribute("franchiseId")
     public String getFranchiseId() {
         return franchiseId;
     }
 
     public void setFranchiseId(String franchiseId) {
         this.franchiseId = franchiseId;
-    }
+    }*/
 
     @DynamoDbAttribute("productsList")
     public List<ProductEntity> getProducts() {

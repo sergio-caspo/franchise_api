@@ -1,5 +1,6 @@
 package co.com.bancolombia.config;
 
+import co.com.bancolombia.model.branchoffice.gateways.BranchOfficeRepository;
 import co.com.bancolombia.model.franchise.gateways.FranchiseRepository;
 import co.com.bancolombia.usecase.franchise.FranchiseUseCase;
 import org.springframework.context.annotation.Bean;
@@ -16,8 +17,8 @@ import org.springframework.context.annotation.FilterType;
 public class UseCasesConfig {
 
     @Bean
-    public FranchiseUseCase franchiseUseCase(FranchiseRepository franchiseRepository){
-        return new FranchiseUseCase(franchiseRepository);
+    public FranchiseUseCase franchiseUseCase(FranchiseRepository franchiseRepository, BranchOfficeRepository branchOfficeRepository){
+        return new FranchiseUseCase(franchiseRepository, branchOfficeRepository);
     }
 
 }

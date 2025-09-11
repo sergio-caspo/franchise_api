@@ -5,7 +5,6 @@ import co.com.bancolombia.dynamodb.mapper.BranchOfficeDynamoMapper;
 import co.com.bancolombia.model.branchoffice.BranchOffice;
 import co.com.bancolombia.model.franchise.Franchise;
 import co.com.bancolombia.model.franchise.gateways.FranchiseRepository;
-import org.reactivecommons.utils.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
@@ -15,7 +14,6 @@ import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.enhanced.dynamodb.model.GetItemEnhancedRequest;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 
@@ -26,7 +24,7 @@ public class FranchiseDynamoAdapter implements FranchiseRepository {
     private final BranchOfficeDynamoMapper branchOfficeMapper;
 
     public FranchiseDynamoAdapter(DynamoDbEnhancedAsyncClient connectionFactory,
-                                    @Value("${aws.dynamodb.franchise.tableName}") String tableName,
+                                  @Value("${aws.dynamodb.franchise.tableName}") String tableName,
                                   BranchOfficeDynamoMapper branchOfficeMapper) {
         this.entityDynamoDbAsyncTable = connectionFactory.table(tableName, TableSchema.fromBean(FranchiseEntity.class));
         this.branchOfficeMapper = branchOfficeMapper;
@@ -35,28 +33,16 @@ public class FranchiseDynamoAdapter implements FranchiseRepository {
     @Override
     public Mono<Franchise> saveFranchise(Franchise franchise) {
         return Mono.defer(() -> {
-            if (franchise.getId() == null || franchise.getId().isEmpty()) {
-                franchise.setId(UUID.randomUUID().toString());
-            }
+            franchise.setId(UUID.randomUUID().toString());
 
             FranchiseEntity entity = new FranchiseEntity();
             entity.setId(franchise.getId());
             entity.setName(franchise.getName());
+            entity.setBranchOffices(new ArrayList<>());
 
-            return Mono.fromFuture(entityDynamoDbAsyncTable.getItem(
-                    GetItemEnhancedRequest.builder().key(k -> k.partitionValue(entity.getId())).build()
-            )).flatMap(existing -> {
-                if (existing != null) {
-                    return Mono.error(new IllegalArgumentException("Franchise with this ID already exists"));
-                } else {
-                    return Mono.fromFuture(entityDynamoDbAsyncTable.putItem(entity))
-                            .thenReturn(franchise)
-                            .onErrorMap(e -> new RuntimeException("Error saving franchise", e));
-                }
-            }).switchIfEmpty(Mono.fromFuture(entityDynamoDbAsyncTable.putItem(entity))
+            return Mono.fromFuture(entityDynamoDbAsyncTable.putItem(entity))
                     .thenReturn(franchise)
-                    .onErrorMap(e -> new RuntimeException("Error saving franchise", e))
-            );
+                    .onErrorMap(e -> new RuntimeException("Error saving franchise", e));
         });
     }
 
@@ -77,6 +63,13 @@ public class FranchiseDynamoAdapter implements FranchiseRepository {
             return Mono.fromFuture(entityDynamoDbAsyncTable.putItem(franchiseEntity))
                     .thenReturn(this.toDomain(franchiseEntity));
         });
+    }
+
+    @Override
+    public Mono<Franchise> findById(String id) {
+        return Mono.fromFuture(entityDynamoDbAsyncTable.getItem(
+                GetItemEnhancedRequest.builder().key(k -> k.partitionValue(id)).build()
+        )).map(this::toDomain);
     }
 
     private Franchise toDomain(FranchiseEntity entity) {

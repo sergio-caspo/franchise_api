@@ -10,6 +10,8 @@ import software.amazon.awssdk.enhanced.dynamodb.DynamoDbAsyncTable;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedAsyncClient;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.enhanced.dynamodb.model.GetItemEnhancedRequest;
+import software.amazon.awssdk.enhanced.dynamodb.model.IgnoreNullsMode;
+import software.amazon.awssdk.enhanced.dynamodb.model.UpdateItemEnhancedRequest;
 
 import java.util.UUID;
 
@@ -27,29 +29,44 @@ public class ProductDynamoAdapter implements ProductRepository {
     @Override
     public Mono<Product> saveProduct(Product product) {
         return Mono.defer(() -> {
-            if(product.getId() != null || product.getId().isEmpty()) {
-                product.setId(UUID.randomUUID().toString());
-            }
-
+            product.setId(UUID.randomUUID().toString());
             ProductEntity productEntity = new ProductEntity();
             productEntity.setId(product.getId());
             productEntity.setName(product.getName());
             productEntity.setStock(product.getStock());
 
-            return Mono.fromFuture(entityDynamoDbAsyncTable.getItem(
-                    GetItemEnhancedRequest.builder().key(k -> k.partitionValue(product.getId())).build()
-            )).flatMap(productEntity1 -> {
-                if(productEntity1 != null){
-                    return Mono.error(new IllegalArgumentException("Product with this ID already exists"));
-                } else {
-                    return Mono.fromFuture(entityDynamoDbAsyncTable.putItem(productEntity))
-                            .thenReturn(product)
-                            .onErrorMap(e -> new RuntimeException("Error saving product", e));
-                }
-            }).switchIfEmpty(Mono.fromFuture(entityDynamoDbAsyncTable.putItem(productEntity))
+            return Mono.fromFuture(entityDynamoDbAsyncTable.putItem(productEntity))
                     .thenReturn(product)
-                    .onErrorMap(e -> new RuntimeException("Error saving product", e))
-            );
+                    .onErrorMap(e -> new RuntimeException("Error saving product", e));
         });
+    }
+
+    @Override
+    public Mono<Product> updateProductName(Product product) {
+        if (product.getName() == null && product.getStock() == null) {
+            return Mono.error(new IllegalArgumentException("At least 'name' or 'stock' must be provided for update."));
+        }
+
+        ProductEntity entity = new ProductEntity(product.getId(), product.getName(), product.getStock());
+
+        UpdateItemEnhancedRequest<ProductEntity> request = UpdateItemEnhancedRequest.builder(ProductEntity.class)
+                .item(entity)
+                .ignoreNullsMode(IgnoreNullsMode.MAPS_ONLY)
+                .build();
+
+        return Mono.fromFuture(entityDynamoDbAsyncTable.updateItem(request))
+                .map(this::toDomain)
+                .onErrorMap(e -> {
+                    System.err.println("Error en la operación de DynamoDB: " + e.getMessage());
+                    return new RuntimeException("Error updating product", e);
+                });
+    }
+
+    private Product toDomain(ProductEntity entity) {
+        return Product.builder()
+                .id(entity.getId())
+                .name(entity.getName())
+                .stock(entity.getStock())
+                .build();
     }
 }

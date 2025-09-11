@@ -15,12 +15,16 @@ public class BranchOfficeUseCase {
     private final FranchiseRepository franchiseRepository;
 
     public Mono<BranchOffice> addBranchOffice(String franchiseId, BranchOffice branchOffice) {
-        branchOffice.setFranchiseId(franchiseId);
+        //branchOffice.setFranchiseId(franchiseId);
 
         return branchOfficeRepository.saveBranchOffice(branchOffice)
                 .flatMap(createdBranchOffice -> {
                     return franchiseRepository.addBranchOffice(franchiseId, createdBranchOffice)
                             .thenReturn(branchOffice);
                 });
+    }
+
+    public Mono<BranchOffice> removeProductFromBranchOffice(String branchOfficeId, String productId) {
+        return branchOfficeRepository.removeProduct(branchOfficeId, productId);
     }
 }
