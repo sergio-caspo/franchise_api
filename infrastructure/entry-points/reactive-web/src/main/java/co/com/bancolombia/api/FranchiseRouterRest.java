@@ -12,9 +12,10 @@ import static org.springframework.web.reactive.function.server.RouterFunctions.r
 @Configuration
 public class FranchiseRouterRest {
     @Bean
-    public RouterFunction<ServerResponse> routerFunction(FranchiseHandler handler) {
+    public RouterFunction<ServerResponse> franchiseRouterFunction(FranchiseHandler handler) {
         return route(
                 GET("/franchise"), handler::handleFranchiseDetail)
-                .andRoute(POST("/franchise"), handler::handleCreateFranchise);
+                .andRoute(POST("/franchise"), handler::handleCreateFranchise)
+                .andRoute(POST("/branchOffice"), handler::handleCreateFranchise);
     }
 }

@@ -3,11 +3,13 @@ import lombok.*;
 //import lombok.NoArgsConstructor;
 
 
-//@NoArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
 @AllArgsConstructor
 @Builder(toBuilder = true)
-@Data
 public class Product {
+    private String id;
     private String name;
     private Integer stock;
 }

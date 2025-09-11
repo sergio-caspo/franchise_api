@@ -11,6 +11,8 @@ import java.util.List;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 public class BranchOffice {
+    private String id;
     private String name;
     private List<Product> products;
+    private String franchiseId;
 }

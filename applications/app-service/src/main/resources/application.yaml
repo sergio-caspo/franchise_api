@@ -26,3 +26,7 @@ aws:
   dynamodb:
     franchise:
       tableName: "franchise"
+    branch-office:
+      tableName: "branchOffice"
+    product:
+      tableName: "product"

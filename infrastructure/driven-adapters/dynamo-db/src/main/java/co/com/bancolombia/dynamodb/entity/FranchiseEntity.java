@@ -10,6 +10,7 @@ public class FranchiseEntity {
 
     private String id;
     private String name;
+    private List<BranchOfficeEntity> branchOffices;
 
     public FranchiseEntity() {
     }
@@ -20,7 +21,7 @@ public class FranchiseEntity {
     }
 
     @DynamoDbPartitionKey
-    @DynamoDbAttribute("ID")
+    @DynamoDbAttribute("id")
     public String getId() {
         return id;
     }
@@ -36,5 +37,14 @@ public class FranchiseEntity {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    @DynamoDbAttribute("branchOfficeList")
+    public List<BranchOfficeEntity> getBranchOffices() {
+        return branchOffices;
+    }
+
+    public void setBranchOffices(List<BranchOfficeEntity> branchOffices) {
+        this.branchOffices = branchOffices;
     }
 }
