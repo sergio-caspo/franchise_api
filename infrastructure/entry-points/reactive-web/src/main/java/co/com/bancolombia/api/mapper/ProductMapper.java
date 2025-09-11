@@ -17,8 +17,9 @@ public class ProductMapper {
 
     public Product toProduct(ProductUpdateRequestDTO productRequestDTO) {
         Product product = new Product();
-        product.setName(productRequestDTO.getId());
+        product.setId(productRequestDTO.getId());
         product.setName(productRequestDTO.getName());
+        product.setStock(productRequestDTO.getStock());
         return product;
     }
 }

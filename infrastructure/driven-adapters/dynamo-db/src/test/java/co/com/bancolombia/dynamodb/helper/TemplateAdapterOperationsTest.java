@@ -41,7 +41,7 @@ class TemplateAdapterOperationsTest {
 
         modelEntity = new FranchiseEntity();
         modelEntity.setId("id");
-        modelEntity.setAtr1("atr1");
+        modelEntity.setId("atr1");
     }
 
     @Test
@@ -60,7 +60,7 @@ class TemplateAdapterOperationsTest {
         FranchiseDynamoAdapter dynamoDBTemplateAdapter =
                 new FranchiseDynamoAdapter(dynamoDbEnhancedAsyncClient, mapper);
 
-        StepVerifier.create(dynamoDBTemplateAdapter.save(modelEntity))
+        StepVerifier.create(dynamoDBTemplateAdapter.saveFranchise(modelEntity))
                 .expectNextCount(1)
                 .verifyComplete();
     }

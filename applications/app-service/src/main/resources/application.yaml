@@ -11,15 +11,6 @@ spring:
       path: "/h2"
   profiles:
     include: null
-springdoc:
-  swagger-ui:
-    path: /swagger-ui.html
-  api-docs:
-    path: /api-docs
-  info:
-    title: Franchise API - NEQUI
-    version: 1.0.0
-    description: official documentation for the Franchise API.
 management:
   endpoints:
     web:

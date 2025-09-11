@@ -5,6 +5,7 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttri
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @DynamoDbBean
@@ -12,15 +13,16 @@ import java.util.List;
 public class BranchOfficeEntity {
     private String id;
     private String name;
-    //private String franchiseId;
     private List<ProductEntity> products;
 
     public BranchOfficeEntity() {
+        this.products = new ArrayList<>();
     }
 
     public BranchOfficeEntity(String id, String name) {
         this.id = id;
         this.name = name;
+        this.products = new ArrayList<>();
     }
 
     @DynamoDbPartitionKey
@@ -41,15 +43,6 @@ public class BranchOfficeEntity {
     public void setName(String name) {
         this.name = name;
     }
-
-    /*@DynamoDbAttribute("franchiseId")
-    public String getFranchiseId() {
-        return franchiseId;
-    }
-
-    public void setFranchiseId(String franchiseId) {
-        this.franchiseId = franchiseId;
-    }*/
 
     @DynamoDbAttribute("productsList")
     public List<ProductEntity> getProducts() {

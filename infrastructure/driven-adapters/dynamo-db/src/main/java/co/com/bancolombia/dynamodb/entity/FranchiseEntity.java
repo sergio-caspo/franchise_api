@@ -1,8 +1,10 @@
 package co.com.bancolombia.dynamodb.entity;
 
-import co.com.bancolombia.model.branchoffice.BranchOffice;
-import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.*;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttribute;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @DynamoDbBean
@@ -13,11 +15,13 @@ public class FranchiseEntity {
     private List<BranchOfficeEntity> branchOffices;
 
     public FranchiseEntity() {
+        this.branchOffices = new ArrayList<>();
     }
 
     public FranchiseEntity(String id, String name) {
         this.id = id;
         this.name = name;
+        this.branchOffices = new ArrayList<>();
     }
 
     @DynamoDbPartitionKey
